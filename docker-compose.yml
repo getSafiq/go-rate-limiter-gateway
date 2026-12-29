@@ -1,0 +1,18 @@
+services:
+  echo-backend:
+    image: hashicorp/http-echo:1.0
+    command: ["-listen=:9001", "-text=hello from upstream"]
+    ports:
+      - "9001:9001"
+
+  gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      GATEWAY_ADDR: ":8080"
+      GATEWAY_DEFAULT_UPSTREAM: "http://echo-backend:9001"
+      GATEWAY_LOG_LEVEL: "info"
+    command: []
+    depends_on:
+      - echo-backend
